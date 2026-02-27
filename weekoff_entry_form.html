@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Work Calendar</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'DM Sans', sans-serif; }
+
+  body {
+    background: #f0f2f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.13);
+    width: 100%;
+    max-width: 900px;
+    overflow: hidden;
+  }
+
+  .modal-header-bar {
+    padding: 18px 28px 14px;
+    border-bottom: 1px solid #e8eaed;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-header-bar h5 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1a1d23;
+    margin: 0;
+  }
+
+  .btn-close-custom {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #6b7280;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background 0.15s;
+  }
+  .btn-close-custom:hover { background: #f3f4f6; color: #111; }
+
+  .modal-body-content {
+    padding: 22px 28px 8px;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+
+  .section-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 10px;
+  }
+
+  .half-day-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .half-day-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+
+  .half-day-check label {
+    font-size: 13.5px;
+    color: #374151;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .calendar-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  .calendar-table thead th {
+    background: #f8f9fb;
+    color: #6b7280;
+    font-weight: 600;
+    text-align: center;
+    padding: 10px 6px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .calendar-table thead th:first-child {
+    text-align: left;
+    padding-left: 16px;
+    width: 140px;
+  }
+
+  .calendar-table tbody tr {
+    border-bottom: 1px solid #f0f1f3;
+    transition: background 0.1s;
+  }
+
+  .calendar-table tbody tr:last-child { border-bottom: none; }
+  .calendar-table tbody tr:hover { background: #fafbfc; }
+
+  .calendar-table tbody td {
+    padding: 8px 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .calendar-table tbody td:first-child {
+    text-align: left;
+    padding-left: 16px;
+    font-weight: 500;
+    color: #374151;
+    background: #f8f9fb;
+    border-right: 1px solid #e5e7eb;
+  }
+
+  .cell-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .cell-inner input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: #2563eb;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .half-select {
+    display: none;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 12px;
+    color: #374151;
+    background: #fff;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+    min-width: 90px;
+  }
+
+  .half-select:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.1); }
+
+  .half-day-mode .half-select { display: inline-block; }
+
+  .modal-footer-bar {
+    padding: 14px 28px 18px;
+    display: flex;
+    gap: 10px;
+    border-top: 1px solid #e8eaed;
+    background: #fff;
+  }
+
+  .btn-save {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-save:hover { background: #1d4ed8; }
+
+  .btn-cancel {
+    background: #fff;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 8px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-cancel:hover { background: #f3f4f6; }
+
+  .section-divider {
+    margin: 20px 0 14px;
+    border-top: 1px solid #e8eaed;
+    padding-top: 16px;
+  }
+
+  /* "All" column checkbox behavior */
+  .all-checkbox { accent-color: #2563eb; }
+</style>
+</head>
+<body>
+
+<div class="modal-card">
+  <div class="modal-header-bar">
+    <h5>Add Work Calendar</h5>
+    <button class="btn-close-custom" onclick="this.closest('.modal-card').style.opacity='0.5'" title="Close">&times;</button>
+  </div>
+
+  <div class="modal-body-content">
+    <div class="section-label">Define weekend</div>
+
+    <div class="half-day-check">
+      <input type="checkbox" id="halfDayToggle">
+      <label for="halfDayToggle">Half working day &amp; half weekend</label>
+    </div>
+
+    <table class="calendar-table" id="calendarTable">
+      <thead>
+        <tr>
+          <th></th>
+          <th>All</th>
+          <th>1st</th>
+          <th>2nd</th>
+          <th>3rd</th>
+          <th>4th</th>
+          <th>5th</th>
+        </tr>
+      </thead>
+      <tbody id="calendarBody">
+        <!-- Rows injected by JS -->
+      </tbody>
+    </table>
+
+    <div class="section-divider">
+      <div class="section-label">Calendar year definition</div>
+      <div class="d-flex gap-3">
+        <div>
+          <label class="form-label" style="font-size:12.5px;color:#6b7280;">Start Month</label>
+          <select class="form-select form-select-sm" style="min-width:130px;font-size:13px;">
+            <option>January</option><option>February</option><option>March</option>
+            <option>April</option><option>May</option><option>June</option>
+            <option>July</option><option>August</option><option>September</option>
+            <option>October</option><option>November</option><option>December</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer-bar">
+    <button class="btn-save">Save</button>
+    <button class="btn-cancel">Cancel</button>
+  </div>
+</div>
+
+<script>
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const cols = ['all','1st','2nd','3rd','4th','5th'];
+const defaultChecked = {};
+
+function buildRows() {
+  const tbody = document.getElementById('calendarBody');
+  tbody.innerHTML = '';
+  days.forEach(day => {
+    const tr = document.createElement('tr');
+    // Day name cell
+    const tdName = document.createElement('td');
+    tdName.textContent = day;
+    tr.appendChild(tdName);
+
+    // All column
+    const tdAll = document.createElement('td');
+    const allInner = document.createElement('div');
+    allInner.className = 'cell-inner';
+    const allCb = document.createElement('input');
+    allCb.type = 'checkbox';
+    allCb.className = 'all-checkbox';
+    allCb.dataset.day = day;
+    allCb.dataset.col = 'all';
+    if (defaultChecked[day]) allCb.checked = true;
+    allCb.addEventListener('change', () => handleAllChange(day, allCb.checked));
+    allInner.appendChild(allCb);
+    tdAll.appendChild(allInner);
+    tr.appendChild(tdAll);
+
+    // Week columns 1st–5th
+    ['1st','2nd','3rd','4th','5th'].forEach(wk => {
+      const td = document.createElement('td');
+      const inner = document.createElement('div');
+      inner.className = 'cell-inner';
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.dataset.day = day;
+      cb.dataset.col = wk;
+      if (defaultChecked[day]) cb.checked = true;
+      cb.addEventListener('change', () => syncAllCheckbox(day));
+
+      const sel = document.createElement('select');
+      sel.className = 'half-select';
+      ['Full Day','1st Half','2nd Half'].forEach(opt => {
+        const o = document.createElement('option');
+        o.value = opt; o.textContent = opt;
+        sel.appendChild(o);
+      });
+
+      inner.appendChild(cb);
+      inner.appendChild(sel);
+      td.appendChild(inner);
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+function handleAllChange(day, checked) {
+  document.querySelectorAll(`input[data-day="${day}"][data-col]`).forEach(cb => {
+    if (cb.dataset.col !== 'all') cb.checked = checked;
+  });
+}
+
+function syncAllCheckbox(day) {
+  const weekCbs = [...document.querySelectorAll(`input[data-day="${day}"][data-col]:not([data-col="all"])`)];
+  const allCb = document.querySelector(`input[data-day="${day}"][data-col="all"]`);
+  if (allCb) allCb.checked = weekCbs.every(c => c.checked);
+}
+
+document.getElementById('halfDayToggle').addEventListener('change', function() {
+  const table = document.getElementById('calendarTable');
+  if (this.checked) {
+    table.classList.add('half-day-mode');
+  } else {
+    table.classList.remove('half-day-mode');
+  }
+});
+
+buildRows();
+</script>
+</body>
+</html>
